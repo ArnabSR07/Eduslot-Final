@@ -365,10 +365,67 @@ const rejectAppointment = async (req, res) => {
   }
 };
 
+const completeAppointment = async (req, res) => {
+  try {
+    const { appointmentId } = req.params;
+
+    const appointment = await Appointment.findById(appointmentId);
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    // Verify ownership
+    const studentProfile = await Student.findOne({ user: req.user._id });
+    const teacherProfile = await Teacher.findOne({ user: req.user._id });
+
+    const isStudent = studentProfile && appointment.student.toString() === studentProfile._id.toString();
+    const isTeacher = teacherProfile && appointment.teacher.toString() === teacherProfile._id.toString();
+
+    if (!isStudent && !isTeacher) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized for this appointment",
+      });
+    }
+
+    if (appointment.status === "completed") {
+      return res.status(400).json({
+        success: false,
+        message: "Appointment is already completed",
+      });
+    }
+
+    if (appointment.status !== "approved") {
+      return res.status(400).json({
+        success: false,
+        message: "Only approved appointments can be marked as completed",
+      });
+    }
+
+    appointment.status = "completed";
+    await appointment.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Appointment marked as completed successfully",
+      appointment,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   createAppointment,
   approveAppointment,
   rejectAppointment,
   getTeacherAppointments,
   getStudentAppointments,
+  completeAppointment,
 };

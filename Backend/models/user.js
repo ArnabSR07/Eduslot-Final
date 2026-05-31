@@ -11,9 +11,13 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    googleId: {
+      type: String,
+      default: null,
+    },
     password: {
       type: String,
-      required: true,
+      default: null,
     },
     role: {
       type: String,
@@ -25,7 +29,7 @@ const userSchema = new mongoose.Schema(
       default: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model("User", userSchema);

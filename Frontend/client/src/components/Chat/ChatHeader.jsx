@@ -1,7 +1,7 @@
 import React from "react";
 import { FiCircle, FiUser } from "react-icons/fi";
 
-const ChatHeader = ({ activeChat, currentUser, isConnected, typingUser }) => {
+const ChatHeader = ({ activeChat, currentUser, isConnected, typingUser, onEndSession }) => {
   const getRecipient = () => {
     if (!activeChat || !activeChat.participants) return { name: "Mentorship Chat", role: "" };
     return activeChat.participants.find((p) => p._id !== currentUser.id) || {
@@ -65,12 +65,33 @@ const ChatHeader = ({ activeChat, currentUser, isConnected, typingUser }) => {
           </div>
         </div>
 
-        {/* Typing indicator */}
-        {typingUser && (
-          <div className="text-xs text-purple-600 bg-purple-50 px-3 py-1 rounded-full font-medium italic animate-pulse">
-            {typingUser} is typing...
-          </div>
-        )}
+        {/* Right Action Side */}
+        <div className="flex items-center gap-4">
+          {/* Typing indicator */}
+          {typingUser && (
+            <div className="text-xs text-purple-600 bg-purple-50 px-3 py-1 rounded-full font-medium italic animate-pulse">
+              {typingUser} is typing...
+            </div>
+          )}
+
+          {/* End Session Button / Completed Badge */}
+          {activeChat?.appointment?.status === "completed" ? (
+            <span className="text-xs font-bold text-gray-400 bg-gray-100 px-3 py-1.5 rounded-xl uppercase tracking-wider">
+              Session Completed
+            </span>
+          ) : (
+            <button
+              onClick={() => {
+                if (window.confirm("Are you sure you want to end this mentorship session? The chat room will become read-only.")) {
+                  onEndSession();
+                }
+              }}
+              className="text-xs font-bold text-red-600 border border-red-200 hover:bg-red-50 px-3.5 py-1.5 rounded-xl transition-all shadow-sm cursor-pointer"
+            >
+              End Session
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

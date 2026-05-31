@@ -14,6 +14,9 @@ const chatRoutes = require("./routes/chatRoutes");
 const jwt = require("jsonwebtoken");
 const Chat = require("./models/chat");
 const Message = require("./models/message");
+const passport = require("passport");
+
+require("./config/passport");
 
 dotenv.config();
 
@@ -31,6 +34,7 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(passport.initialize());
 
 // database connection
 connectDB();
@@ -80,7 +84,9 @@ io.on("connection", (socket) => {
       }
 
       if (!chat.participants.includes(socket.userId)) {
-        console.error(`Socket join failed: User ${socket.userId} is not a participant of chat ${chatId}`);
+        console.error(
+          `Socket join failed: User ${socket.userId} is not a participant of chat ${chatId}`,
+        );
         return;
       }
 
@@ -97,7 +103,9 @@ io.on("connection", (socket) => {
       console.log(`User ${socket.userId} joined room ${chatId}`);
 
       // Emit status that user joined room
-      socket.to(chatId).emit("user-status", { userId: socket.userId, status: "online" });
+      socket
+        .to(chatId)
+        .emit("user-status", { userId: socket.userId, status: "online" });
     } catch (err) {
       console.error("Error in join-chat event:", err.message);
     }
@@ -123,8 +131,10 @@ io.on("connection", (socket) => {
       });
 
       // Populate sender info
-      const populatedMessage = await Message.findById(newMessage._id)
-        .populate("sender", "name email role");
+      const populatedMessage = await Message.findById(newMessage._id).populate(
+        "sender",
+        "name email role",
+      );
 
       // Broadcast message to the chat room
       io.to(chatId).emit("receive-message", populatedMessage);
@@ -146,6 +156,13 @@ io.on("connection", (socket) => {
   socket.on("stop-typing", async ({ chatId }) => {
     if (!chatId) return;
     socket.to(chatId).emit("user-typing", { chatId, username: null });
+  });
+
+  // Handle session completion notification
+  socket.on("complete-session", ({ chatId, username }) => {
+    if (!chatId) return;
+    io.to(chatId).emit("session-ended", { chatId, username });
+    console.log(`Socket room ${chatId} session completed by ${username}`);
   });
 
   // Handle disconnect

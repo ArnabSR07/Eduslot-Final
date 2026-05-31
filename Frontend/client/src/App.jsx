@@ -8,6 +8,10 @@ import StudentDashboardPage from "./pages/StudentDashboardPage";
 
 import TeacherDashboardPage from "./pages/TeacherDashboardPage";
 
+import AuthSuccess from "./pages/AuthSuccess";
+
+import CompleteRegistration from "./pages/CompleteRegistration";
+
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import ChatPage from "./pages/ChatPage";
 
@@ -20,6 +24,13 @@ function App() {
         {/* AUTH */}
 
         <Route path="/" element={<AuthPage />} />
+
+        <Route path="/auth/success" element={<AuthSuccess />} />
+
+        <Route
+          path="/complete-registration"
+          element={<CompleteRegistration />}
+        />
 
         {/* STUDENT */}
 

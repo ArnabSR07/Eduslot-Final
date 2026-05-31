@@ -18,6 +18,7 @@ const ChatContainer = ({ currentUser }) => {
     typingUser,
     loadingChats,
     loadingMessages,
+    endSession,
   } = useChat(currentUser);
 
   const messagesEndRef = useRef(null);
@@ -47,6 +48,7 @@ const ChatContainer = ({ currentUser }) => {
               currentUser={currentUser}
               isConnected={isConnected}
               typingUser={typingUser}
+              onEndSession={endSession}
             />
 
             {loadingMessages ? (
@@ -67,6 +69,7 @@ const ChatContainer = ({ currentUser }) => {
             <MessageInput
               onSendMessage={sendMessage}
               onTyping={handleTyping}
+              disabled={activeChat?.appointment?.status === "completed"}
             />
           </>
         ) : (

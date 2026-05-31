@@ -10,6 +10,7 @@ const {
   rejectAppointment,
   getTeacherAppointments,
   getStudentAppointments,
+  completeAppointment,
 } = require(
   "../controllers/appointmentController"
 );
@@ -47,6 +48,13 @@ router.put(
   "/reject/:appointmentId",
   authMiddleware,
   rejectAppointment
+);
+
+// COMPLETE APPOINTMENT
+router.put(
+  "/complete/:appointmentId",
+  authMiddleware,
+  completeAppointment
 );
 
 module.exports = router;

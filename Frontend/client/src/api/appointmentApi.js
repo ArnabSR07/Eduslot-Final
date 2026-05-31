@@ -73,3 +73,20 @@ export const rejectAppointment = async (appointmentId) => {
 
   return response.data;
 };
+
+// COMPLETE APPOINTMENT
+export const completeAppointment = async (appointmentId) => {
+  const token = localStorage.getItem("token");
+
+  const response = await axios.put(
+    `${BASE_URL}/complete/${appointmentId}`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  return response.data;
+};

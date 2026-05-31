@@ -17,7 +17,10 @@ const AppointmentCard = () => {
   const fetchAppointments = async () => {
     try {
       const data = await getStudentAppointments();
-      setAppointments(data.appointments || []);
+      const active = (data.appointments || []).filter(
+        (item) => item.status === "approved" || item.status === "pending"
+      );
+      setAppointments(active);
     } catch (error) {
       console.error("Error fetching appointments:", error);
     } finally {

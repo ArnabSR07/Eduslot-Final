@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSocket } from "../contexts/SocketContext";
 import { getUserChats, getChatMessages } from "../api/chatApi";
+import { completeAppointment } from "../api/appointmentApi";
 
 export const useChat = (currentUser) => {
   const { socket, isConnected } = useSocket();
@@ -104,12 +105,53 @@ export const useChat = (currentUser) => {
       }
     };
 
+    const handleSessionEnded = ({ chatId, username }) => {
+      if (activeChat && chatId === activeChat._id) {
+        setActiveChat((prev) => {
+          if (!prev) return null;
+          return {
+            ...prev,
+            appointment: {
+              ...prev.appointment,
+              status: "completed",
+            },
+          };
+        });
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            _id: `system-${Date.now()}`,
+            text: `Mentorship session has been marked as completed by ${username || "user"}.`,
+            sender: { name: "System", role: "system" },
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+      }
+
+      setChats((prevChats) =>
+        prevChats.map((c) =>
+          c._id === chatId
+            ? {
+                ...c,
+                appointment: {
+                  ...c.appointment,
+                  status: "completed",
+                },
+              }
+            : c
+        )
+      );
+    };
+
     socket.on("receive-message", handleReceiveMessage);
     socket.on("user-typing", handleUserTyping);
+    socket.on("session-ended", handleSessionEnded);
 
     return () => {
       socket.off("receive-message", handleReceiveMessage);
       socket.off("user-typing", handleUserTyping);
+      socket.off("session-ended", handleSessionEnded);
     };
   }, [socket, activeChat, currentUser]);
 
@@ -141,6 +183,24 @@ export const useChat = (currentUser) => {
     }, 1500);
   };
 
+  const endSession = async () => {
+    if (!activeChat || !activeChat.appointment || !currentUser) return;
+    try {
+      const appointmentId = activeChat.appointment._id || activeChat.appointment;
+      await completeAppointment(appointmentId);
+
+      if (socket) {
+        socket.emit("complete-session", {
+          chatId: activeChat._id,
+          username: currentUser.name,
+        });
+      }
+    } catch (error) {
+      console.error("Failed to complete session:", error);
+      alert(error.response?.data?.message || "Failed to complete session");
+    }
+  };
+
   return {
     chats,
     activeChat,
@@ -152,6 +212,7 @@ export const useChat = (currentUser) => {
     typingUser,
     loadingChats,
     loadingMessages,
+    endSession,
     refreshChats: fetchChats,
   };
 };
