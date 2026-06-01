@@ -153,7 +153,7 @@ export default function AuthPage() {
   };
 
   const handleGoogleAuth = () => {
-    window.location.href = `http://localhost:3000/api/auth/google?role=${formData.role}`;
+    window.location.href = `https://eduslot-final.onrender.com/api/auth/google?role=${formData.role}`;
   };
 
   return (

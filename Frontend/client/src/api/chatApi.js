@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:3000/api/chats";
+const BASE_URL = "https://eduslot-final.onrender.com/api/chats";
 
 // GET USER CHATS
 export const getUserChats = async () => {
@@ -34,7 +34,7 @@ export const getOrCreateChat = async (appointmentId) => {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+    },
   );
   return response.data;
 };
